@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F2-03 • Respiração & Relaxamento</title>
+  <style>
+    :root { --dark: #0f172a; --light-blue: #60a5fa; --gray: #94a3b8; }
+    body { margin:0; font-family:'Segoe UI',Arial,sans-serif; background:#fff; color:var(--dark); padding:20px; }
+    .container { max-width:720px; margin:40px auto; background:white; padding:40px; border-radius:20px; 
+                 box-shadow:0 20px 60px rgba(15,23,42,0.08); border:1px solid #e2e8f0; text-align:center; }
+    .code { background:var(--dark); color:white; padding:10px 24px; border-radius:50px; font-weight:bold; font-size:18px; display:inline-block; }
+    h1 { font-size:34px; margin:12px 0 8px; }
+    .subtitle { color:var(--light-blue); font-size:20px; font-weight:600; margin-bottom:30px; }
+    .circle { width:280px; height:280px; border-radius:50%; margin:40px auto; 
+              background:conic-gradient(var(--light-blue) 0% 0%, #e0f2fe 0%); 
+              display:flex; align-items:center; justify-content:center; font-size:48px; font-weight:bold; color:var(--dark);
+              transition: all 0.4s; position:relative; }
+    .instruction { font-size:24px; margin:30px 0; min-height:60px; }
+    button { background:var(--light-blue); color:white; border:none; padding:18px 40px; font-size:20px; 
+             border-radius:50px; cursor:pointer; font-weight:bold; margin:15px; box-shadow:0 10px 30px rgba(96,165,250,0.3);
+             transition:all 0.3s; }
+    button:hover { transform:translateY(-5px); box-shadow:0 15px 35px rgba(96,165,250,0.4); }
+    .big { padding:22px 50px; font-size:24px; width:90%; max-width:420px; }
+    .hidden { display:none; }
+    .success { background:#ecfdf5; color:#065f46; padding:30px; border-radius:16px; border:2px solid #86efac; font-size:20px; }
+    .streak { font-size:60px; font-weight:bold; color:var(--light-blue); margin:20px 0; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="code">[F2-03]</div>
+    <h1>Técnicas de Respiração & Relaxamento</h1>
+    <div class="subtitle">Fase 2 • Superando o Medo de Falar em Público</div>
+
+    <div id="intro">
+      <p style="font-size:19px; max-width:600px; margin:30px auto;">
+        Antes de qualquer apresentação, domine seu corpo e sua mente com apenas 3 técnicas poderosas de respiração.
+        Vamos treinar agora — e você vai sair daqui completamente relaxado e com um “botão anti-ansiedade” na mão.
+      </p>
+      <button class="big" onclick="iniciar()">Começar o treino de respiração →</button>
+    </div>
+
+    <div id="treino" class="hidden">
+      <div class="instruction" id="texto">Prepare-se…</div>
+      <div class="circle" id="circulo">Prepare-se</div>
+      <div style="margin:40px 0;">
+        <button onclick="pularTecnica()" id="pularBtn" class="hidden">Pular esta técnica</button>
+      </div>
+      <div>Rodadas completadas: <strong><span id="contador">0</span>/3</strong></div>
+    </div>
+
+    <div id="final" class="hidden success">
+      <div class="streak" id="streakNum">3</div>
+      <p>Você acabou de dominar as 3 técnicas mais poderosas contra ansiedade!</p>
+      <p>Agora você tem um superpoder: em 30 segundos você consegue baixar o coração disparado antes de qualquer fala.</p>
+      <button class="big" onclick="recomecar()">Fazer novamente e me sentir ainda mais calmo</button>
+      <button style="background:var(--dark); margin-top:15px;" onclick="location.href='#'">Próximo exercício →</button>
+    </div>
+  </div>
+
+  <script>
+    const tecnicas = [
+      { nome: "Respiração 4-7-8", insp:4, retem:7, exp:8, texto:"Inspire pelo nariz em 4 segundos", cor:"var(--light-blue)" },
+      { nome: "Respiração Caixa (Box Breathing)", insp:4, retem:4, exp:4, retem2:4, texto:"Inspire em 4 seg", cor:"#38bdf8" },
+      { nome: "Respiração Diafragmática Lenta", insp:5, exp:7, texto:"Mão no abdômen – inspire fundo em 5 seg", cor:"#0ea5e9" }
+    ];
+    let atual = 0, rodadas = 0;
+    let timer, percent = 0;
+
+    function iniciar() {
+      document.getElementById('intro').classList.add('hidden');
+      document.getElementById('treino').classList.remove('hidden');
+      proximaTecnica();
+    }
+
+    function proximaTecnica() {
+      if (atual >= tecnicas.length) { finalizar(); return; }
+      const t = tecnicas[atual];
+      document.getElementById('texto').textContent = `Técnica ${atual+1}: ${t.nome}`;
+      setTimeout(() => respirar(t), 2000);
+    }
+
+    function respirar(t) {
+      const circulo = document.getElementById('circulo');
+      const texto = document.getElementById('texto');
+      let fase = 0;
+      percent = 0;
+
+      function ciclo() {
+        if (fase === 0) { // inspire
+          texto.textContent = t.texto || `Inspire em ${t.insp} segundos`;
+          animarCirculo(100, t.insp*1000, () => fase = t.retem ? 1 : (t.retem2 ? 3 : 2));
+        }
+        if (fase === 1) { // retém
+          texto.textContent = `Segure o ar por ${t.retem} segundos`;
+          animarCirculo(100, t.retem*1000, () => fase = 2);
+        }
+        if (fase === 2) { // expira
+          texto.textContent = `Expire lentamente em ${t.exp || t.insp} segundos`;
+          animarCirculo(0, (t.exp||t.insp)*1000, () => { 
+            if (t.retem2) { fase = 3; ciclo(); } else { fase = 0; ciclo(); }
+          });
+        }
+        if (fase === 3) { // retém final (box)
+          texto.textContent = `Segure vazio por ${t.retem2} segundos`;
+          animarCirculo(0, t.retem2*1000, () => { fase = 0; ciclo(); });
+        }
+      }
+      ciclo();
+      document.getElementById('pularBtn').classList.remove('hidden');
+      document.getElementById('pularBtn').onclick = () => { clearInterval(timer); atual++; proximaTecnica(); };
+    }
+
+    function animarCirculo(target, duracao, callback) {
+      clearInterval(timer);
+      const circulo = document.getElementById('circulo');
+      const start = percent;
+      const diff = target - start;
+      let startTime = null;
+
+      function step(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+        percent = start + diff * (elapsed / duracao);
+        if (elapsed >= duracao) percent = target;
+
+        circulo.style.background = `conic-gradient(${tecnicas[atual].cor} ${percent}%, #f1f5f9 ${percent}%)`;
+        circulo.textContent = target === 100 ? "IN" : "OUT";
+
+        if (elapsed < duracao) requestAnimationFrame(step);
+        else callback();
+      }
+      requestAnimationFrame(step);
+    }
+
+    function finalizar() {
+      document.getElementById('treino').classList.add('hidden');
+      document.getElementById('final').classList.remove('hidden');
+      document.getElementById('streakNum').textContent = tecnicas.length + " técnicas dominadas!";
+    }
+
+    function recomecar() {
+      atual = 0;
+      document.getElementById('final').classList.add('hidden');
+      document.getElementById('treino').classList.remove('hidden');
+      document.getElementById('contador').textContent = '0';
+      proximaTecnica();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F1-02 • Leitura Corporal & Gestos</title>
+  <style>
+    :root {
+      --dark: #0f172a;
+      --light-blue: #60a5fa;
+      --gray: #94a3b8;
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #ffffff;
+      color: var(--dark);
+      line-height: 1.7;
+      padding: 20px;
+    }
+    .container {
+      max-width: 720px;
+      margin: 40px auto;
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+    .code {
+      display: inline-block;
+      background: var(--dark);
+      color: white;
+      padding: 10px 22px;
+      border-radius: 50px;
+      font-weight: bold;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      color: var(--dark);
+      font-size: 32px;
+      margin: 10px 0 8px;
+    }
+    .subtitle {
+      color: var(--light-blue);
+      font-size: 19px;
+      font-weight: 600;
+      margin-bottom: 30px;
+    }
+    .card {
+      background: #f8fafc;
+      padding: 20px;
+      border-radius: 16px;
+      margin: 20px 0;
+      border-left: 5px solid var(--light-blue);
+    }
+    button {
+      background: var(--light-blue);
+      color: white;
+      border: none;
+      padding: 14px 30px;
+      font-size: 18px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s;
+      box-shadow: 0 8px 25px rgba(96,165,250,0.3);
+      margin: 10px 5px;
+    }
+    button:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(96,165,250,0.4); }
+    button:active { transform: translateY(-1px); }
+    .big-btn {
+      padding: 20px 40px;
+      font-size: 22px;
+      width: 100%;
+      margin: 30px 0;
+    }
+    .hidden { display: none; }
+    .success {
+      background: #ecfdf5;
+      color: #065f46;
+      padding: 25px;
+      border-radius: 16px;
+      text-align: center;
+      font-size: 20px;
+      border: 2px solid #86efac;
+    }
+    .score {
+      font-size: 48px;
+      font-weight: bold;
+      color: var(--light-blue);
+    }
+    .emoji {
+      font-size: 80px;
+      display: block;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="code">[F1-02]</div>
+    <h1>Leitura Corporal & Uso de Gestos</h1>
+    <div class="subtitle">Fase 1 • Fundamentos da Comunicação Efetiva</div>
+
+    <div id="intro">
+      <p style="font-size:19px;">
+        Hoje você vai treinar dois superpoderes ao mesmo tempo:<br>
+        <strong>1) Ler a linguagem corporal dos outros</strong> e<br>
+        <strong>2) Usar seus próprios gestos para transmitir confiança e emoção.</strong>
+      </p>
+      <button class="big-btn" onclick="comecarJogo()">Começar o desafio interativo →</button>
+    </div>
+
+    <!-- FASE 1: Ler gestos -->
+    <div id="fase1" class="hidden">
+      <h2 style="text-align:center; color:var(--light-blue);">Parte 1 – Você consegue ler o que a pessoa está sentindo?</h2>
+      <div class="card">
+        <div class="emoji" id="emoji">🙂</div>
+        <p><strong>Qual emoção/sentimento essa postura transmite?</strong></p>
+        <div style="text-align:center;">
+          <button onclick="responder(1,'confiante')">Confiante e aberto</button>
+          <button onclick="responder(1,'nervoso')">Nervoso / fechado</button>
+          <button onclick="responder(1,'entediado')">Entediado</button>
+        </div>
+      </div>
+      <div id="resultado1"></div>
+    </div>
+
+    <!-- FASE 2: Imitar gestos -->
+    <div id="fase2" class="hidden">
+      <h2 style="text-align:center; color:var(--light-blue);">Parte 2 – Agora faça você mesmo!</h2>
+      <p>Imite a postura que aparecer na tela (use a webcam do celular ou espelho). Quando terminar, clique em “Fiz!”.</p>
+      <div class="card">
+        <div class="emoji" id="emoji2">🙌</div>
+        <p id="instrucao">Levante os braços em vitória e sorria grande!</p>
+      </div>
+      <div style="text-align:center;">
+        <button class="big-btn" onclick="proximaPostura()">Fiz essa postura!</button>
+      </div>
+      <div style="margin-top:30px; font-size:18px;">
+        Posturas concluídas: <strong><span id="contador">0</span>/5</strong>
+      </div>
+    </div>
+
+    <!-- Resultado final -->
+    <div id="final" class="hidden success">
+      <div class="emoji">🎉</div>
+      <div class="score" id="pontuacao">0</div>
+      <p><strong>Parabéns! Você acabou de ativar seu “radar de linguagem corporal”.</strong></p>
+      <p>Quanto mais você treina, mais natural fica ler e usar gestos poderosos.</p>
+      <button class="big-btn" onclick="jogarNovamente()">Jogar novamente e bater meu recorde!</button>
+      <button style="background:var(--dark);" onclick="location.href='#'">Próximo exercício →</button>
+    </div>
+  </div>
+
+  <script>
+    let pontos = 0;
+    let posturasFeitas = 0;
+    const posturas = [
+      {emoji: "🙌", texto: "Levante os braços em vitória e sorria grande!"},
+      {emoji: "🤝", texto: "Faça postura de aperto de mão firme e olhar nos olhos"},
+      {emoji: "💪", texto: "Postura de poder: peito aberto, ombros para trás, queixo erguido"},
+      {emoji: "🤗", texto: "Braços abertos como se fosse abraçar alguém"},
+      {emoji: "✊", texto: "Punho cerrado + expressão determinada (como quem acabou de vencer)"}
+    ];
+
+    function comecarJogo() {
+      document.getElementById('intro').classList.add('hidden');
+      document.getElementById('fase1').classList.remove('hidden');
+    }
+
+    function responder(fase, escolha) {
+      if (escolha === 'confiante') {
+        pontos += 10;
+        document.getElementById('resultado1').innerHTML = '<p style="color:green; text-align:center;">✅ Acertou! Postura aberta transmite confiança.</p>';
+      } else {
+        document.getElementById('resultado1').innerHTML = '<p style="color:#dc2626; text-align:center;">❌ Quase! Postura aberta = confiança e abertura.</p>';
+      }
+      setTimeout(() => {
+        document.getElementById('fase1').classList.add('hidden');
+        document.getElementById('fase2').classList.remove('hidden');
+        proximaPostura();
+      }, 2500);
+    }
+
+    function proximaPostura() {
+      if (posturasFeitas >= 5) {
+        finalizar();
+        return;
+      }
+      const p = posturas[posturasFeitas];
+      document.getElementById('emoji2').textContent = p.emoji;
+      document.getElementById('instrucao').textContent = p.texto;
+      posturasFeitas++;
+      document.getElementById('contador').textContent = posturasFeitas;
+      pontos += 10; // recompensa por fazer a postura
+    }
+
+    function finalizar() {
+      document.getElementById('fase2').classList.add('hidden');
+      document.getElementById('final').classList.remove('hidden');
+      document.getElementById('pontuacao').textContent = pontos + " pontos!";
+    }
+
+    function jogarNovamente() {
+      pontos = 0;
+      posturasFeitas = 0;
+      document.getElementById('final').classList.add('hidden');
+      document.getElementById('fase1').classList.remove('hidden');
+      document.getElementById('resultado1').innerHTML = '';
+      document.getElementById('contador').textContent = '0';
+    }
+  </script>
+
+</body>
+</html>

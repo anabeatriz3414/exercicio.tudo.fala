@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F1-01 • Exercícios de Escuta Ativa</title>
+  <style>
+    :root {
+      --dark: #0f172a;
+      --light-blue: #60a5fa;
+      --gray: #94a3b8;
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #ffffff;
+      color: var(--dark);
+      line-height: 1.6;
+      padding: 20px;
+    }
+    .container {
+      max-width: 700px;
+      margin: 40px auto;
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+    .code {
+      display: inline-block;
+      background: var(--dark);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-weight: bold;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      color: var(--dark);
+      font-size: 32px;
+      margin: 10px 0 8px;
+    }
+    .subtitle {
+      color: var(--light-blue);
+      font-size: 19px;
+      font-weight: 600;
+    }
+    .timer {
+      font-size: 72px;
+      font-weight: bold;
+      color: var(--dark);
+      text-align: center;
+      margin: 40px 0;
+      height: 100px;
+    }
+    button {
+      background: var(--light-blue);
+      color: white;
+      border: none;
+      padding: 16px 32px;
+      font-size: 18px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s;
+      box-shadow: 0 8px 25px rgba(96, 165, 250, 0.3);
+    }
+    button:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(96, 165, 250, 0.4); }
+    button:disabled { background: #94a3b8; cursor: not-allowed; transform: none; }
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 17px;
+      margin: 20px 0;
+      resize: none;
+    }
+    .hidden { display: none; }
+    .success {
+      background: #ecfdf5;
+      color: #065f46;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #86efac;
+      text-align: center;
+      font-size: 18px;
+      margin: 20px 0;
+    }
+    .next {
+      background: var(--dark);
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="code">[F1-01]</div>
+    <h1>Exercícios de Escuta Ativa</h1>
+    <div class="subtitle">Fase 1 • Fundamentos da Comunicação Efetiva</div>
+
+    <div id="step1">
+      <p style="margin:30px 0; font-size:18px;">
+        Forme uma dupla (você + colega, amigo ou até consigo mesmo gravando áudio).<br>
+        <strong>Pessoa A fala por 3 minutos</strong> sobre qualquer tema. Pessoa B <u>só escuta</u> — sem interromper!
+      </p>
+      <div class="timer">03:00</div>
+      <div style="text-align:center;">
+        <button onclick="startTimer()">Começar os 3 minutos de fala</button>
+      </div>
+    </div>
+
+    <div id="step2" class="hidden">
+      <p style="font-size:22px; text-align:center; color:var(--light-blue);">
+        Tempo acabou! Agora é a vez do ouvinte resumir o que entendeu.
+      </p>
+      <p><strong>Digite aqui o resumo (parafraseando com suas palavras):</strong></p>
+      <textarea id="resumo" placeholder="Exemplo: “Pelo que entendi, você está dizendo que está animado com o novo projeto porque...”"></textarea>
+      <div style="text-align:center;">
+        <button onclick="verificarResumo()">Enviar resumo e continuar</button>
+      </div>
+    </div>
+
+    <div id="feedback" class="hidden success">
+      <strong>Parabéns! Você acabou de praticar escuta ativa de verdade!</strong><br><br>
+      Quanto mais você treina isso, mais natural fica — e mais as pessoas vão amar conversar com você.
+    </div>
+
+    <div id="trocar" class="hidden" style="text-align:center;">
+      <p>Agora troquem os papéis e repitam o exercício!</p>
+      <button onclick="recomecar()">Fazer de novo (agora com os papéis trocados)</button>
+      <button class="next" onclick="location.href='#'">Ir para o próximo exercício →</button>
+    </div>
+  </div>
+
+  <script>
+    let seconds = 180;
+    let interval;
+
+    function startTimer() {
+      document.querySelector('#step1 button').disabled = true;
+      interval = setInterval(() => {
+        seconds--;
+        let m = String(Math.floor(seconds / 60)).padStart(2, '0');
+        let s = String(seconds % 60).padStart(2, '0');
+        document.querySelector('.timer').textContent = `${m}:${s}`;
+
+        if (seconds <= 0) {
+          clearInterval(interval);
+          document.querySelector('.timer').textContent = "00:00";
+          document.getElementById('step1').classList.add('hidden');
+          document.getElementById('step2').classList.remove('hidden');
+        }
+      }, 1000);
+    }
+
+    function verificarResumo() {
+      const texto = document.getElementById('resumo').value.trim();
+      if (texto.length < 20) {
+        alert('Escreva um resumo mais completo para treinar de verdade :)');
+        return;
+      }
+      document.getElementById('step2').classList.add('hidden');
+      document.getElementById('feedback').classList.remove('hidden');
+      setTimeout(() => {
+        document.getElementById('feedback').classList.add('hidden');
+        document.getElementById('trocar').classList.remove('hidden');
+      }, 4000);
+    }
+
+    function recomecar() {
+      seconds = 180;
+      document.querySelector('.timer').textContent = "03:00";
+      document.getElementById('step2').classList.add('hidden');
+      document.getElementById('feedback').classList.add('hidden');
+      document.getElementById('trocar').classList.add('hidden');
+      document.getElementById('step1').classList.remove('hidden');
+      document.querySelector('#step1 button').disabled = false;
+      document.getElementById('resumo').value = '';
+    }
+  </script>
+
+</body>
+</html>
